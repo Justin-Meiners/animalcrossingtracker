@@ -38,7 +38,7 @@ export class InfrastructureStack extends cdk.Stack {
     });
 
     const getCrittersFn = new lambda.Function(this, 'GetCrittersFn', {
-      runtime: lambda.Runtime.NODEJS_22_X,
+      runtime: lambda.Runtime.NODEJS_24_X,
       handler: 'index.handler',
       code: lambda.Code.fromAsset(
         path.join(__dirname, '../../backend/lambdas/getCritters')
@@ -49,7 +49,7 @@ export class InfrastructureStack extends cdk.Stack {
     });
 
     const catchesFn = new lambda.Function(this, 'CatchesFn', {
-      runtime: lambda.Runtime.NODEJS_22_X,
+      runtime: lambda.Runtime.NODEJS_24_X,
       handler: 'index.handler',
       code: lambda.Code.fromAsset(
         path.join(__dirname, '../../backend/lambdas/Catches')
