@@ -1,11 +1,13 @@
 import CritterGrid from "../components/CritterGrid.tsx"
 import FilterBar from "../components/FilterBar"
+import LocationFilter from "../components/LocationFilter"
 import CritterInfo from "../components/CritterInfo.tsx"
 import { isAvailableNow } from "../tools/Availability.ts"
 import { useCritters } from "../hooks/useCritters"
 import { useCatches } from "../context/CatchContext"
 import { useHemisphere } from "../context/HemisphereContext"
-import { useState, useMemo, useRef, useEffect } from "react"
+import { useState, useMemo } from "react"
+import { useIsMobile } from "../hooks/useIsMobile"
 
 function Fish() {
     const { critters: fish, loading, error } = useCritters("fish");
@@ -13,25 +15,25 @@ function Fish() {
     const { hemisphere } = useHemisphere();
     const [showAvailabilityOnly, setShowAvailabilityOnly] = useState(false);
     const [showUncaughtOnly, setShowUncaughtOnly] = useState(false);
+    const [selectedLocations, setSelectedLocations] = useState<string[]>([]);
     const [selectFish, setSelectFish] = useState<number | null>(null);
     const [exitingId, setExitingId] = useState<number | null>(null);
-    const infoRef = useRef<HTMLDivElement>(null);
+    const isMobile = useIsMobile();
+
+    const clearSelection = () => {
+        setSelectFish(null);
+        setExitingId(null);
+    };
 
     const toggleSelectFish = (id: number) => {
         if (selectFish === id) {
-            setExitingId(id);
+            setExitingId(isMobile ? null : id);
             setSelectFish(null);
         } else {
             setExitingId(null);
             setSelectFish(id);
         }
     };
-
-    useEffect(() => {
-        if (selectFish !== null && window.innerWidth <= 580) {
-            infoRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
-    }, [selectFish]);
 
     const displayId = selectFish ?? exitingId;
     const isExiting = selectFish === null && exitingId !== null;
@@ -41,14 +43,23 @@ function Fish() {
         [fish, isCaught]
     );
 
+    const locations = useMemo(
+        () => [...new Set(fish.map(f => f.location).filter((location): location is string => Boolean(location)))]
+            .sort((a, b) => a.localeCompare(b)),
+        [fish]
+    );
+
     const filteredFish = useMemo(() => {
         return fish.filter(f => {
             const times = f[hemisphere]?.times_by_month;
             if (showAvailabilityOnly && (!times || !isAvailableNow(times))) return false;
             if (showUncaughtOnly && isCaught('fish', f.id)) return false;
+            if (selectedLocations.length > 0 && (!f.location || !selectedLocations.includes(f.location))) return false;
             return true;
         });
-    }, [fish, hemisphere, showAvailabilityOnly, showUncaughtOnly, isCaught]);
+    }, [fish, hemisphere, showAvailabilityOnly, showUncaughtOnly, selectedLocations, isCaught]);
+
+    const displayedFish = filteredFish.find(f => f.id === displayId);
 
     if (loading) return <p className="page-status">Loading fish...</p>;
     if (error) return <p className="page-status error">Couldn't load fish: {error}</p>;
@@ -58,25 +69,42 @@ function Fish() {
             <FilterBar
                 showAvailabilityOnly={showAvailabilityOnly}
                 showUncaughtOnly={showUncaughtOnly}
-                onToggleAvailable={() => setShowAvailabilityOnly(!showAvailabilityOnly)}
-                onToggleCaught={() => setShowUncaughtOnly(!showUncaughtOnly)}
-            />
-            <div className={"fish-content" + (displayId !== null ? " has-selection" : "")}>
+                onToggleAvailable={() => {
+                    setShowAvailabilityOnly(!showAvailabilityOnly);
+                    clearSelection();
+                }}
+                onToggleCaught={() => {
+                    setShowUncaughtOnly(!showUncaughtOnly);
+                    clearSelection();
+                }}
+                onHemisphereChange={clearSelection}
+            >
+                <LocationFilter
+                    locations={locations}
+                    selectedLocations={selectedLocations}
+                    onChange={locations => {
+                        setSelectedLocations(locations);
+                        clearSelection();
+                    }}
+                />
+            </FilterBar>
+            <div className={"fish-content" + (displayedFish ? " has-selection" : "")}>
                 <CritterGrid
                     critters={filteredFish}
                     caughtCritters={caughtSet}
                     selected={selectFish ?? -1}
                     hemisphere={hemisphere}
+                    showLocation
                     onToggleSelect={toggleSelectFish}
+                    onToggleCaught={id => toggleCaught('fish', id)}
                 />
-                {displayId !== null && (
+                {!isMobile && displayedFish && displayId !== null && (
                     <div
-                        ref={infoRef}
                         className={"critter-info-wrapper" + (isExiting ? " is-exiting" : "")}
                         onAnimationEnd={() => { if (isExiting) setExitingId(null); }}
                     >
                         <CritterInfo
-                            critter={filteredFish.find(f => f.id === displayId)}
+                            critter={displayedFish}
                             hemisphere={hemisphere}
                             caught={isCaught('fish', displayId)}
                             onToggleCaught={() => toggleCaught('fish', displayId)}
@@ -84,6 +112,9 @@ function Fish() {
                     </div>
                 )}
             </div>
+            {filteredFish.length === 0 && (
+                <p className="page-status" role="status">No fish match your filters. Try another location or clear a filter.</p>
+            )}
         </>
     )
 }

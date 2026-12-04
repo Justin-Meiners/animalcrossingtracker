@@ -1,0 +1,134 @@
+.mobile-critter-card {
+    min-width: 0;
+    align-self: start;
+    perspective: 1200px;
+}
+
+.mobile-card-inner {
+    display: grid;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 420ms ease;
+}
+
+.mobile-critter-card.is-flipped .mobile-card-inner {
+    transform: rotateY(180deg);
+}
+
+.mobile-card-front,
+.mobile-card-back {
+    grid-area: 1 / 1;
+    min-width: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+.mobile-card-front {
+    align-self: start;
+}
+
+.mobile-card-back {
+    position: absolute;
+    inset: 0;
+    transform: rotateY(180deg);
+    overflow: hidden;
+    border: 2.5px solid var(--green-leaf);
+    border-radius: var(--radius-lg);
+    background: var(--white-cloud);
+    box-shadow: var(--shadow-card);
+    cursor: pointer;
+}
+
+.mobile-card-return {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    border: none;
+    border-radius: inherit;
+    background: transparent;
+    cursor: pointer;
+}
+
+.mobile-card-return:focus-visible {
+    outline: 2px solid var(--green-deep);
+    outline-offset: -4px;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.critter-info.is-compact {
+    height: 100%;
+    padding: 4px 10px 10px;
+    gap: 6px;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: hidden;
+}
+
+.critter-info.is-compact .catch-toggle {
+    top: 4px;
+    right: 4px;
+}
+
+.is-compact .critter-info-name {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-right: 40px;
+    font-size: 0.82rem;
+    flex-shrink: 0;
+}
+
+.is-compact .info-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--tan-dark) transparent;
+    gap: 10px;
+    padding: 2px 2px 4px;
+}
+
+.is-compact .info-availability {
+    font-size: 0.64rem;
+}
+
+.is-compact .info-prices {
+    gap: 5px;
+}
+
+.is-compact .info-price {
+    padding: 7px;
+}
+
+.is-compact .info-price dt {
+    font-size: 0.58rem;
+}
+
+.is-compact .info-price dd {
+    margin-top: 4px;
+    font-size: 0.76rem;
+}
+
+.is-compact .info-price dd span {
+    display: block;
+    font-size: 0.56rem;
+}
+
+.is-compact .info-fact {
+    padding: 7px 0;
+    gap: 6px;
+}
+
+.is-compact .info-fact dt,
+.is-compact .info-fact dd {
+    font-size: 0.66rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mobile-card-inner {
+        transition: none;
+    }
+}

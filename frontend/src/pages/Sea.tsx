@@ -5,7 +5,8 @@ import { isAvailableNow } from "../tools/Availability.ts"
 import { useCritters } from "../hooks/useCritters"
 import { useCatches } from "../context/CatchContext"
 import { useHemisphere } from "../context/HemisphereContext"
-import { useState, useMemo, useRef, useEffect } from "react"
+import { useState, useMemo } from "react"
+import { useIsMobile } from "../hooks/useIsMobile"
 
 function Sea() {
     const { critters: sea, loading, error } = useCritters("sea");
@@ -15,23 +16,17 @@ function Sea() {
     const [showUncaughtOnly, setShowUncaughtOnly] = useState(false);
     const [selectSea, setSelectSea] = useState<number | null>(null);
     const [exitingId, setExitingId] = useState<number | null>(null);
-    const infoRef = useRef<HTMLDivElement>(null);
+    const isMobile = useIsMobile();
 
     const toggleSelectSea = (id: number) => {
         if (selectSea === id) {
-            setExitingId(id);
+            setExitingId(isMobile ? null : id);
             setSelectSea(null);
         } else {
             setExitingId(null);
             setSelectSea(id);
         }
     };
-
-    useEffect(() => {
-        if (selectSea !== null && window.innerWidth <= 580) {
-            infoRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
-    }, [selectSea]);
 
     const displayId = selectSea ?? exitingId;
     const isExiting = selectSea === null && exitingId !== null;
@@ -68,10 +63,10 @@ function Sea() {
                     selected={selectSea ?? -1}
                     hemisphere={hemisphere}
                     onToggleSelect={toggleSelectSea}
+                    onToggleCaught={id => toggleCaught('sea', id)}
                 />
-                {displayId !== null && (
+                {!isMobile && displayId !== null && (
                     <div
-                        ref={infoRef}
                         className={"critter-info-wrapper" + (isExiting ? " is-exiting" : "")}
                         onAnimationEnd={() => { if (isExiting) setExitingId(null); }}
                     >

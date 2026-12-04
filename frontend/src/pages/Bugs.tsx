@@ -5,7 +5,8 @@ import { isAvailableNow } from "../tools/Availability.ts"
 import { useCritters } from "../hooks/useCritters"
 import { useCatches } from "../context/CatchContext"
 import { useHemisphere } from "../context/HemisphereContext"
-import { useState, useMemo, useRef, useEffect } from "react"
+import { useState, useMemo } from "react"
+import { useIsMobile } from "../hooks/useIsMobile"
 
 function Bugs() {
     const { critters: bugs, loading, error } = useCritters("bug");
@@ -15,23 +16,17 @@ function Bugs() {
     const [showUncaughtOnly, setShowUncaughtOnly] = useState(false);
     const [selectBug, setSelectBug] = useState<number | null>(null);
     const [exitingId, setExitingId] = useState<number | null>(null);
-    const infoRef = useRef<HTMLDivElement>(null);
+    const isMobile = useIsMobile();
 
     const toggleSelectBug = (id: number) => {
         if (selectBug === id) {
-            setExitingId(id);
+            setExitingId(isMobile ? null : id);
             setSelectBug(null);
         } else {
             setExitingId(null);
             setSelectBug(id);
         }
     };
-
-    useEffect(() => {
-        if (selectBug !== null && window.innerWidth <= 580) {
-            infoRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
-    }, [selectBug]);
 
     const displayId = selectBug ?? exitingId;
     const isExiting = selectBug === null && exitingId !== null;
@@ -68,10 +63,10 @@ function Bugs() {
                     selected={selectBug ?? -1}
                     hemisphere={hemisphere}
                     onToggleSelect={toggleSelectBug}
+                    onToggleCaught={id => toggleCaught('bug', id)}
                 />
-                {displayId !== null && (
+                {!isMobile && displayId !== null && (
                     <div
-                        ref={infoRef}
                         className={"critter-info-wrapper" + (isExiting ? " is-exiting" : "")}
                         onAnimationEnd={() => { if (isExiting) setExitingId(null); }}
                     >

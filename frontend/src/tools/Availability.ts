@@ -17,4 +17,10 @@ function isAvailableNow(timesByMonth: Record<string, TimeWindow | null>): boolea
     }
 }
 
-export { isAvailableNow };
+function isLeavingNextMonth(timesByMonth: Record<string, TimeWindow | null>): boolean {
+    const currentMonth = new Date().getMonth() + 1;
+    const nextMonth = currentMonth % 12 + 1;
+    return Boolean(timesByMonth[String(currentMonth)]) && !timesByMonth[String(nextMonth)];
+}
+
+export { isAvailableNow, isLeavingNextMonth };

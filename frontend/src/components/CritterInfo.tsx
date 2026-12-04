@@ -1,74 +1,63 @@
-import "./../styles/CritterInfo.css"
-import { type Critter } from "../types/Critter.ts";
-import { isAvailableNow } from "../tools/Availability.ts";
+import '../styles/CritterInfo.css';
+import { type Critter } from '../types/Critter';
+import { isAvailableNow, isLeavingNextMonth } from '../tools/Availability';
+import CatchToggle from './CatchToggle';
 
-function CritterInfo({ critter, hemisphere, caught, onToggleCaught }: {
+function CritterInfo({ critter, hemisphere, caught, onToggleCaught, compact = false }: {
     critter: Critter | null | undefined;
-    hemisphere: "northern" | "southern";
+    hemisphere: 'northern' | 'southern';
     caught: boolean;
     onToggleCaught: () => void;
+    compact?: boolean;
 }) {
+    if (!critter) {
+        return <div className="critter-info"><p className="critter-info-empty">Select a critter to view details.</p></div>;
+    }
+
+    const schedule = critter[hemisphere];
+    const currentWindow = schedule?.times_by_month[String(new Date().getMonth() + 1)];
+    const available = schedule ? isAvailableNow(schedule.times_by_month) : false;
+    const leavingSoon = schedule ? available && isLeavingNextMonth(schedule.times_by_month) : false;
+    const facts = [
+        { label: 'Location', value: critter.location },
+        { label: 'Shadow', value: critter.shadow_size },
+        { label: 'Hours', value: schedule ? currentWindow?.label ?? 'Out of season' : undefined },
+        { label: 'Season', value: schedule?.months },
+    ].filter(fact => fact.value);
+    const prices = [
+        { label: 'Nook', value: critter.sell_nook },
+        ...(critter.sell_cj !== undefined ? [{ label: 'CJ', value: critter.sell_cj }] : []),
+        ...(critter.sell_flick !== undefined ? [{ label: 'Flick', value: critter.sell_flick }] : []),
+    ];
+
     return (
-        <div className="critter-info">
-            {critter ? (
-                <>
-                    <img src={critter.render_url} alt={critter.name} className="critter-info-image" />
-                    <span className="critter-info-name">{critter.name}</span>
-                    <div className="info-row">
-                        <span className="info-label">Nook</span>
-                        <span className="info-value">{critter.sell_nook} <img src="https://dodo.ac/np/images/1/1e/99k_Bells_NH_Inv_Icon.png" alt="Bells" className="bell-icon" /></span>
-                    </div>
-                    {critter.sell_cj && (
-                        <div className="info-row">
-                            <span className="info-label">CJ</span>
-                            <span className="info-value">{critter.sell_cj} 💰</span>
+        <section className={"critter-info" + (compact ? " is-compact" : "")} aria-label={`${critter.name} details`}>
+            <CatchToggle name={critter.name} caught={caught} onToggle={onToggleCaught} />
+            {!compact && <img src={critter.render_url} alt={critter.name} className="critter-info-image" />}
+            <h2 className="critter-info-name">{critter.name}</h2>
+            <div className="info-body" role={compact ? 'region' : undefined} tabIndex={compact ? 0 : undefined} aria-label={compact ? `${critter.name} details, scroll for more` : undefined}>
+                <span className={"info-availability" + (available ? " is-available" : "") + (leavingSoon ? " leaving-soon" : "")}>
+                    <span aria-hidden="true" />
+                    {leavingSoon ? 'Available now · Leaving soon' : available ? 'Available now' : 'Not available now'}
+                </span>
+                <dl className="info-prices">
+                    {prices.map(price => (
+                        <div className="info-price" key={price.label}>
+                            <dt>{price.label}</dt>
+                            <dd>{price.value.toLocaleString('en-US')} <span>Bells</span></dd>
                         </div>
-                    )}
-                    {critter.sell_flick && (
-                        <div className="info-row">
-                            <span className="info-label">Flick</span>
-                            <span className="info-value">{critter.sell_flick} 💰</span>
+                    ))}
+                </dl>
+                <dl className="info-facts">
+                    {facts.map(fact => (
+                        <div className="info-fact" key={fact.label}>
+                            <dt>{fact.label}</dt>
+                            <dd>{fact.value}</dd>
                         </div>
-                    )}
-                    {critter.location && (
-                        <div className="info-row">
-                            <span className="info-label">Location</span>
-                            <span className="info-value">{critter.location}</span>
-                        </div>
-                    )}
-                    {critter.shadow_size && (
-                        <div className="info-row">
-                            <span className="info-label">Shadow</span>
-                            <span className="info-value">{critter.shadow_size}</span>
-                        </div>
-                    )}
-                    {critter[hemisphere] && (
-                        <div className="info-row">
-                            <span className="info-label">Time</span>
-                            <span className="info-value">
-                                {isAvailableNow(critter[hemisphere]!.times_by_month)
-                                    ? critter[hemisphere]!.times_by_month[(new Date().getMonth() + 1).toString()]!.label
-                                    : "Not available"}
-                            </span>
-                        </div>
-                    )}
-                    {critter[hemisphere]?.months && (
-                        <div className="info-row">
-                            <span className="info-label">Months</span>
-                            <span className="info-value">{critter[hemisphere]!.months}</span>
-                        </div>
-                    )}
-                    <button
-                        className={"catch-button" + (caught ? " caught" : "")}
-                        onClick={onToggleCaught}
-                    >
-                        {caught ? "Caught ✓" : "Mark as Caught"}
-                    </button>
-                </>
-            ) : (
-                <p className="critter-info-empty">Select a critter to view details.</p>
-            )}
-        </div>
+                    ))}
+                </dl>
+            </div>
+        </section>
     );
 }
 

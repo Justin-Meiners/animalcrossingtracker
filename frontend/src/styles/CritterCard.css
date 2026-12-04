@@ -2,7 +2,7 @@
     background: var(--white-cloud);
     border: 2.5px solid var(--tan-dark);
     border-radius: var(--radius-lg);
-    padding: 14px 10px;
+    padding: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -16,6 +16,27 @@
     box-shadow: var(--shadow-card);
     text-align: center;
     user-select: none;
+}
+
+.critter-card-select {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 22px 10px 14px;
+    box-sizing: border-box;
+    border: none;
+    border-radius: inherit;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.critter-card-select:focus-visible {
+    outline: 2px solid var(--green-deep);
+    outline-offset: 3px;
 }
 .selected {
     border-color: var(--green-leaf);
@@ -42,11 +63,59 @@
     background-color: var(--green-leaf);
     position: absolute;
     top: 8px;
-    right: 8px;
+    left: 8px;
+}
+
+.available-dot.leaving-soon {
+    background-color: var(--orange-warning);
 }
 .critter-name {
     font-weight: bold;
     font-size: 1rem;
+}
+
+.critter-location {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 4px 9px;
+    border-radius: var(--radius-pill);
+    background: var(--tan-mid);
+    color: var(--text-mid);
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    line-height: 1.4;
+}
+
+.critter-location-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+}
+
+.critter-location.location-river {
+    background: var(--blue-pale);
+    color: var(--blue-deep);
+}
+
+.critter-location.location-pond {
+    background: var(--green-pale);
+    color: var(--green-shadow);
+}
+
+.critter-location.location-sea {
+    background: var(--blue-deep);
+    color: var(--white-cloud);
+}
+
+.critter-location.location-pier {
+    background: var(--yellow-pale);
+    color: var(--text-dark);
 }
 
 .critter-image {
